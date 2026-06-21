@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=1.0"/>
+  <title>TIPSY COCKTAILS UG - INVOICE</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap');
+   
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+   
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: white;
+      margin: 0;
+      padding: 10px;
+      color: #000;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+    .invoice {
+      width: 100%;
+      max-width: 100%;
+      margin: auto;
+      background: white;
+      padding: 15px;
+      line-height: 1.4;
+    }
+    /* CONTROL BAR - FIXED BOTTOM ON MOBILE */
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(248,249,250,0.95);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+   
+    @media (min-width: 768px) {
+      .controls {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        padding: 10px;
+        border-radius: 8px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none;
+      }
+      body {
+        padding-bottom: 10px;
+      }
+    }
+   
+    .new-btn, .print-btn, .pdf-btn, .save-data-btn, .load-data-btn {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(230,57,70,0.3);
+      min-height: 44px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+   
+    @media (min-width: 768px) {
+      .new-btn, .print-btn, .pdf-btn, .save-data-btn, .load-data-btn {
+        padding: 12px 18px;
+        font-size: 14px;
+        min-width: 120px;
+        width: auto;
+        flex: 1;
+      }
+    }
+   
+    .new-btn { background: #2a9d8f; box-shadow: 0 4px 15px rgba(42,157,143,0.3); }
+    .pdf-btn { background: #264653; box-shadow: 0 4px 15px rgba(38,70,83,0.3); }
+    .save-data-btn { background: #e76f51; box-shadow: 0 4px 15px rgba(231,111,81,0.3); }
+    .load-data-btn { background: #6a4c93; box-shadow: 0 4px 15px rgba(106,76,147,0.3); }
+   
+    .new-btn:active, .print-btn:active, .pdf-btn:active, .save-data-btn:active, .load-data-btn:active {
+      transform: scale(0.95);
+    }
+   
+    #fileInput { display: none; }
+   
+    /* HEADER */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-bottom: 3px solid #e63946;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+   
+    @media (min-width: 768px) {
+      .header {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+    }
+   
+    .logo-area {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+   
+    @media (min-width: 768px) {
+      .logo-area {
+        margin-bottom: 0;
+        flex-wrap: nowrap;
+      }
+    }
+   
+    .logo-img {
+      width: 80px;
+      height: 60px;
+      object-fit: contain;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+    }
+   
+    .logo-placeholder {
+      width: 80px;
+      height: 60px;
+      background: linear-gradient(135deg, #e63946, #2a9d8f);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+      text-align: center;
+    }
+   
+    .logo-text h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+    }
+   
+    .logo-text .tipsy { color: #000; font-size: 28px; }
+    .logo-text .cocktails { color: #e63946; font-size: 34px; }
+   
+    .invoice-right {
+      text-align: center;
+      font-weight: 900;
+      font-size: 36px;
+      line-height: 1;
+      color: #e63946;
+      letter-spacing: 2px;
+    }
+   
+    .invoice-right small { font-size: 20px; display: block; font-weight: 800; color: #000; }
+    .invoice-right input { font-size: 20px !important; font-weight: 800; text-align: center; }
+   
+    .contact-line {
+      text-align: center;
+      margin: 12px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #e63946;
+    }
+   
+    .social-icons {
+      text-align: center;
+      margin: 10px 0;
+      font-size: 14px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-weight: 700;
+    }
+   
+    .social-icons i { margin-right: 4px; color: #e63946; }
+   
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 15px 0;
+      font-size: 15px;
+      border-bottom: 1px dashed #ccc;
+      padding-bottom: 10px;
+    }
+   
+    @media (min-width: 480px) {
+      .info-row {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+   
+    .editable-field {
+      border: none;
+      border-bottom: 1px solid #999;
+      padding: 10px 0;
+      font-size: 16px;
+      width: 100%;
+      background: transparent;
+      outline: none;
+      min-height: 2.2em;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+   
+    .editable-field:empty:before {
+      content: attr(data-placeholder);
+      color: #aaa;
+      pointer-events: none;
+    }
+   
+    .editable-field:focus {
+      border-bottom-color: #e63946;
+    }
+   
+    @media (min-width: 480px) {
+      .editable-field {
+        width: 200px;
+      }
+    }
+   
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+   
+    table {
+      width: 100%;
+      min-width: 500px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+   
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+   
+    th {
+      background: #f8f9fa !important;
+      font-weight: 700;
+    }
+   
+    td .desc-textarea {
+      width: 100%;
+      border: none;
+      padding: 4px;
+      font-size: 13px;
+      font-family: 'Montserrat', sans-serif;
+      background: transparent;
+      resize: vertical;
+      min-height: 38px;
+      line-height: 1.4;
+      overflow: visible;
+      box-sizing: border-box;
+      outline: none;
+    }
+   
+    td .desc-textarea:focus {
+      background: #fffbe6;
+      outline: 2px solid #a8dadc;
+      border-radius: 3px;
+    }
+   
+    td input {
+      border: none;
+      width: 100%;
+      padding: 4px 0;
+      font-size: 13px;
+      background: transparent;
+      min-width: 50px;
+    }
+   
+    td input:focus {
+      background: #fffbe6;
+      outline: 2px solid #a8dadc;
+      border-radius: 3px;
+    }
+   
+    .qty-col, .price-col, .amount-col {
+      text-align: center;
+      min-width: 60px;
+    }
+   
+    .amount-col input { font-weight: 600; }
+    .total-row { background: #d4edda !important; font-weight: 800; }
+    .section-title { background: #f1f1f1 !important; font-weight: 800; font-size: 13px; }
+    .grand-total { background: #e9ecef !important; font-weight: 800; font-size: 15px; }
+   
+    .footer-note {
+      margin-top: 20px;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+   
+    .description-box {
+      margin: 15px 0;
+      padding: 12px;
+      background: #fff8e7;
+      border-left: 4px solid #e63946;
+      border-radius: 8px;
+    }
+   
+    .description-box label {
+      font-weight: 800;
+      color: #e63946;
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+   
+    .description-box textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      resize: vertical;
+      background: white;
+      min-height: 80px;
+    }
+   
+    .description-box textarea:focus {
+      outline: none;
+      border-color: #e63946;
+    }
+   
+    .bank-details {
+      margin-top: 15px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-left: 4px solid #e63946;
+      font-size: 13px;
+    }
+   
+    .thank-you {
+      text-align: center;
+      margin: 30px 0 15px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #e63946;
+    }
+   
+    .add-btn {
+      background: #2a9d8f;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      margin: 8px 0;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 5px;
+      font-size: 14px;
+      width: 100%;
+      min-height: 44px;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+   
+    .remove-btn {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+      min-width: 30px;
+      min-height: 30px;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+   
+    .remove-btn:active, .add-btn:active {
+      transform: scale(0.95);
+    }
+   
+    @media (max-width: 767px) {
+      body { padding: 6px; padding-bottom: 70px; }
+      .invoice { padding: 8px; }
+      .logo-text h1 { font-size: 24px; }
+      .logo-text .tipsy { font-size: 20px; }
+      .logo-text .cocktails { font-size: 26px; }
+      .invoice-right { font-size: 28px; }
+      .invoice-right small { font-size: 16px; }
+      .contact-line { font-size: 15px; }
+      .social-icons { font-size: 12px; gap: 8px; }
+      .thank-you { font-size: 18px; }
+      .controls { padding: 6px; gap: 4px; }
+      .new-btn, .print-btn, .pdf-btn, .save-data-btn, .load-data-btn {
+        font-size: 10px;
+        padding: 8px 4px;
+        min-height: 38px;
+      }
+      .logo-img { width: 60px; height: 45px; }
+      .logo-placeholder { width: 60px; height: 45px; font-size: 11px; }
+    }
+   
+    @media print {
+      .controls, .add-btn, .remove-btn { display: none !important; }
+      body { padding: 0; padding-bottom: 0; }
+      .invoice { padding: 10mm; }
+      input, .desc-textarea, .editable-field { 
+        border: none !important; 
+        background: transparent !important; 
+      }
+      .editable-field:empty:before {
+        content: attr(data-placeholder);
+        color: #aaa;
+      }
+      .table-container { overflow: visible; }
+      table { min-width: auto; }
+      .description-box textarea {
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- CONTROL BAR - FIXED BOTTOM ON MOBILE -->
+<div class="controls">
+  <button class="new-btn" onclick="newInvoice()"><i class="fas fa-file-alt"></i> NEW</button>
+  <button class="save-data-btn" onclick="saveInvoiceData()"><i class="fas fa-save"></i> SAVE</button>
+  <button class="load-data-btn" onclick="document.getElementById('fileInput').click()"><i class="fas fa-folder-open"></i> LOAD</button>
+  <button class="print-btn" onclick="window.print()"><i class="fas fa-print"></i> PRINT</button>
+  <button class="pdf-btn" onclick="saveAsPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+</div>
+
+<input type="file" id="fileInput" accept=".json" onchange="loadInvoiceData(event)">
+
+<div class="invoice" id="invoiceContainer">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-area">
+      <img src="https://raw.githubusercontent.com/AllanKuch/TIPSY/a212a8afb49eb3481a574895633c2afaef2e1d3d/TIPSY%20LOGO%202.jpg" alt="Tipsy Cocktails Logo" class="logo-img" id="mainLogoImg" onerror="fallbackLogo()">
+      <div class="logo-placeholder" id="logoPlaceholder" style="display: none;">TIPSY</div>
+      <div class="logo-text">
+        <h1><span class="tipsy">TIPSY</span><br><span class="cocktails">COCKTAILS UG</span></h1>
+      </div>
+    </div>
+    <div class="invoice-right">
+      INVOICE<br>
+      <small>NO: <input type="text" id="invoice-no" value="" placeholder="001"></small>
+    </div>
+  </div>
+  <div class="contact-line">
+    <i class="fas fa-phone-alt"></i> Contact: +256 773672976
+  </div>
+  <div class="social-icons">
+    <span><i class="fab fa-facebook-f"></i> @tipsycocktailsug</span>
+    <span><i class="fab fa-x-twitter"></i> @tipsycocktailsug</span>
+    <span><i class="fab fa-instagram"></i> @tipsycocktailsug</span>
+  </div>
+  <div class="info-row">
+    <div><strong>Ms./Mr:</strong> <div class="editable-field" contenteditable="true" id="client" data-placeholder="Client Name / Event"></div></div>
+    <div><strong>Date:</strong> <div class="editable-field" contenteditable="true" id="date" data-placeholder="dd/mm/yyyy"></div></div>
+  </div>
+  
+  <!-- ALCOHOL -->
+  <div class="table-container">
+    <table id="alcohol-table">
+      <thead>
+        <tr>
+          <th style="min-width:200px;">ITEM & DESCRIPTION</th>
+          <th class="qty-col">QTY</th>
+          <th class="price-col">UNIT PRICE (UGX)</th>
+          <th class="amount-col">AMOUNT (UGX)</th>
+          <th style="width:40px;"></th>
+        </tr>
+      </thead>
+      <tbody id="alcohol-items"></tbody>
+    </table>
+  </div>
+  <button class="add-btn" onclick="addRow('alcohol-items')"><i class="fas fa-plus-circle"></i> Add Alcohol Item</button>
+  
+  <!-- OTHER INGREDIENTS -->
+  <div class="table-container">
+    <table id="ingredients-table">
+      <tbody id="other-ingredients">
+        <tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="add-btn" onclick="addRow('other-ingredients')"><i class="fas fa-plus-circle"></i> Add Ingredient</button>
+  
+  <!-- OTHER REQUIREMENTS -->
+  <div class="table-container">
+    <table id="requirements-table">
+      <tbody id="other-requirements">
+        <tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="add-btn" onclick="addRow('other-requirements')"><i class="fas fa-plus-circle"></i> Add Requirement</button>
+  
+  <div class="footer-note">
+    <p><strong>✨ Consider it done with a flair with Tipsy cocktails UG</strong></p>
+    
+    <div class="description-box">
+      <label><i class="fas fa-edit"></i> Cocktail Description / Quotation Details:</label>
+      <textarea id="cocktailDescription" rows="3" placeholder="Example: This quotation includes 4 Alcoholic cocktails (Margarita, Mojito, Whiskey Sour, Cosmopolitan) and 2 Non-alcoholic cocktails (Virgin Mojito, Shirley Temple). Customizations available upon request."></textarea>
+    </div>
+    
+    <p><strong>💵 Please Make a deposit to book the date</strong></p>
+    <p><strong>Amount in words:</strong> <span id="amount-words">Zero shillings only.</span></p>
+  </div>
+  <div class="bank-details">
+    <p><strong>📱 Mobile money</strong> +256 773672976<br>ASHABA RONALD</p>
+    <p><strong>🏦 Bank details:</strong> 6007809008<br>Ashaba Ronald<br>ABSA Bank Bugolobi Branch</p>
+  </div>
+  <div class="thank-you">🍹 THANK YOU 🍸</div>
+</div>
+
+<script>
+  // ============================================================
+  // FALLBACK LOGO
+  // ============================================================
+  function fallbackLogo() {
+    const img = document.getElementById('mainLogoImg');
+    const placeholder = document.getElementById('logoPlaceholder');
+    if (img) img.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'flex';
+  }
+  
+  window.addEventListener('load', function() {
+    const logoImg = document.getElementById('mainLogoImg');
+    if (logoImg && logoImg.complete) {
+      if (logoImg.naturalWidth === 0 || logoImg.naturalHeight === 0) {
+        fallbackLogo();
+      }
+    } else if (logoImg) {
+      logoImg.onerror = fallbackLogo;
+      setTimeout(() => {
+        if (logoImg.naturalWidth === 0 || logoImg.naturalHeight === 0) {
+          fallbackLogo();
+        }
+      }, 2000);
+    }
+    if (!getEditableText('date')) setCurrentDate();
+  });
+
+  // ============================================================
+  // HELPER: get/set contenteditable text
+  // ============================================================
+  function getEditableText(id) {
+    const el = document.getElementById(id);
+    return el ? el.innerText.trim() : '';
+  }
+  function setEditableText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.innerText = text;
+  }
+
+  // ============================================================
+  // SAFE ESCAPE
+  // ============================================================
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+      .replace(/\//g, '&#x2F;')
+      .replace(/\\/g, '&#x5C;');
+  }
+
+  // ============================================================
+  // PARSE NUMBER
+  // ============================================================
+  function parseNum(value) {
+    const num = parseFloat(String(value).replace(/,/g, ''));
+    return isNaN(num) ? 0 : num;
+  }
+
+  // ============================================================
+  // CREATE ROW
+  // ============================================================
+  function createRow(data, containerId) {
+    const [desc = '', qty = '', price = '', amount = ''] = data;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><textarea class="desc-textarea" placeholder="Item description" rows="1">${escapeHtml(desc)}</textarea></td>
+      <td class="qty-col"><input type="text" value="${escapeHtml(qty)}" class="qty" placeholder="Qty"></td>
+      <td class="price-col"><input type="text" value="${escapeHtml(price)}" class="price" placeholder="Price"></td>
+      <td class="amount-col"><input type="text" value="${escapeHtml(amount)}" class="amount" placeholder="Amount" readonly style="background:#f5f5f5;"></td>
+      <td style="text-align:center"><button class="remove-btn" onclick="removeRow(this)">✖</button></td>
+    `;
+    
+    const textarea = row.querySelector('.desc-textarea');
+    if (textarea) {
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        updateAll();
+      });
+      textarea.addEventListener('focus', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+      });
+      setTimeout(() => {
+        textarea.style.height = 'auto';
+        textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+      }, 10);
+    }
+    
+    const container = document.getElementById(containerId);
+    const anchor = container.querySelector('.total-row') || container.querySelector('.grand-total');
+    if (anchor) container.insertBefore(row, anchor);
+    else container.appendChild(row);
+    
+    const qtyInput = row.querySelector('.qty');
+    const priceInput = row.querySelector('.price');
+    if (qtyInput) qtyInput.addEventListener('input', () => updateAll());
+    if (priceInput) priceInput.addEventListener('input', () => updateAll());
+    
+    return row;
+  }
+  
+  // ============================================================
+  // REMOVE ROW
+  // ============================================================
+  function removeRow(btn) {
+    const row = btn.closest('tr');
+    if (row) row.remove();
+    updateAll();
+  }
+  
+  // ============================================================
+  // ADD ROW
+  // ============================================================
+  function addRow(containerId) {
+    createRow(['', '', '', ''], containerId);
+    updateAll();
+  }
+  
+  // ============================================================
+  // UPDATE ALL TOTALS
+  // ============================================================
+  function updateAll() {
+    let totalAlcohol = 0;
+    let bottleCount = 0;
+    let otherTotal = 0;
+    
+    document.querySelectorAll('#alcohol-items tr:not(.total-row)').forEach(r => {
+      const qty = parseNum(r.querySelector('.qty')?.value);
+      const price = parseNum(r.querySelector('.price')?.value);
+      const amt = qty * price;
+      const amountField = r.querySelector('.amount');
+      if (amountField) amountField.value = amt.toLocaleString();
+      totalAlcohol += amt;
+      bottleCount += qty;
+    });
+    
+    document.querySelectorAll('#other-ingredients tr:not(.section-title)').forEach(r => {
+      const qty = parseNum(r.querySelector('.qty')?.value);
+      const price = parseNum(r.querySelector('.price')?.value);
+      const amt = qty * price;
+      const amountField = r.querySelector('.amount');
+      if (amountField) amountField.value = amt.toLocaleString();
+      otherTotal += amt;
+    });
+    
+    document.querySelectorAll('#other-requirements tr:not(.section-title):not(.grand-total)').forEach(r => {
+      const qty = parseNum(r.querySelector('.qty')?.value);
+      const price = parseNum(r.querySelector('.price')?.value);
+      const amt = qty * price;
+      const amountField = r.querySelector('.amount');
+      if (amountField) amountField.value = amt.toLocaleString();
+      otherTotal += amt;
+    });
+    
+    const grandTotal = totalAlcohol + otherTotal;
+    
+    const totalAlcoholField = document.getElementById('total-alcohol');
+    if (totalAlcoholField) totalAlcoholField.value = totalAlcohol.toLocaleString();
+    
+    const totalBottlesSpan = document.getElementById('total-bottles');
+    if (totalBottlesSpan) {
+      totalBottlesSpan.textContent = bottleCount + ' bottle' + (bottleCount !== 1 ? 's' : '');
+    }
+    
+    const grandTotalField = document.getElementById('grand-total');
+    if (grandTotalField) grandTotalField.value = grandTotal.toLocaleString();
+    
+    const wordsSpan = document.getElementById('amount-words');
+    if (wordsSpan) wordsSpan.textContent = numberToWords(grandTotal) + " shillings only.";
+  }
+  
+  // ============================================================
+  // NUMBER TO WORDS
+  // ============================================================
+  function numberToWords(num) {
+    num = Math.floor(num);
+    if (num === 0) return "Zero";
+    const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+               "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+    const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+    const c = ["", "Thousand", "Million", "Billion"];
+    let word = "", i = 0;
+    let n = num;
+    while (n > 0) {
+      let chunk = n % 1000;
+      if (chunk) {
+        let str = "";
+        if (chunk >= 100) { str += a[Math.floor(chunk/100)] + " Hundred "; chunk %= 100; }
+        if (chunk >= 20) { str += b[Math.floor(chunk/10)] + " "; chunk %= 10; }
+        if (chunk > 0) str += a[chunk] + " ";
+        word = str + c[i] + (word ? " " + word : "");
+      }
+      n = Math.floor(n / 1000);
+      i++;
+    }
+    return word.trim();
+  }
+  
+  // ============================================================
+  // SAVE INVOICE DATA
+  // ============================================================
+  function saveInvoiceData() {
+    const invoiceNo = document.getElementById('invoice-no')?.value || '';
+    const client = getEditableText('client');
+    const date = getEditableText('date');
+    const description = document.getElementById('cocktailDescription')?.value || '';
+    
+    function collectRows(selector) {
+      const rows = [];
+      document.querySelectorAll(selector).forEach(r => {
+        const desc = r.querySelector('.desc-textarea')?.value || '';
+        const qty = r.querySelector('.qty')?.value || '';
+        const price = r.querySelector('.price')?.value || '';
+        rows.push([desc, qty, price]);
+      });
+      return rows;
+    }
+    
+    const data = {
+      invoiceNo: invoiceNo,
+      client: client,
+      date: date,
+      description: description,
+      alcohol: collectRows('#alcohol-items tr:not(.total-row)'),
+      ingredients: collectRows('#other-ingredients tr:not(.section-title)'),
+      requirements: collectRows('#other-requirements tr:not(.section-title):not(.grand-total)'),
+      savedAt: new Date().toISOString()
+    };
+    
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Invoice_${invoiceNo || 'draft'}_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    alert('✅ Invoice data saved successfully!');
+  }
+  
+  // ============================================================
+  // LOAD INVOICE DATA
+  // ============================================================
+  function loadInvoiceData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        
+        if (!confirm(`Load invoice ${data.invoiceNo || ''} from ${data.date || 'unknown date'}?`)) {
+          return;
+        }
+        
+        document.getElementById('invoice-no').value = data.invoiceNo || '';
+        setEditableText('client', data.client || '');
+        setEditableText('date', data.date || '');
+        document.getElementById('cocktailDescription').value = data.description || '';
+        
+        const alcoholBody = document.getElementById('alcohol-items');
+        alcoholBody.innerHTML = '';
+        if (data.alcohol && data.alcohol.length > 0) {
+          data.alcohol.forEach(row => {
+            createRow([row[0] || '', row[1] || '', row[2] || '', ''], 'alcohol-items');
+          });
+        } else {
+          addRow('alcohol-items');
+        }
+        
+        const ingredientsBody = document.getElementById('other-ingredients');
+        ingredientsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>';
+        if (data.ingredients && data.ingredients.length > 0) {
+          data.ingredients.forEach(row => {
+            createRow([row[0] || '', row[1] || '', row[2] || '', ''], 'other-ingredients');
+          });
+        } else {
+          addRow('other-ingredients');
+        }
+        
+        const requirementsBody = document.getElementById('other-requirements');
+        requirementsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>';
+        if (data.requirements && data.requirements.length > 0) {
+          data.requirements.forEach(row => {
+            createRow([row[0] || '', row[1] || '', row[2] || '', ''], 'other-requirements');
+          });
+        } else {
+          addRow('other-requirements');
+        }
+        
+        ensureTotalRows();
+        updateAll();
+        alert('✅ Invoice loaded successfully!');
+        
+      } catch (error) {
+        alert('❌ Error loading file.');
+        console.error('Load error:', error);
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+  
+  // ============================================================
+  // ENSURE TOTAL ROWS
+  // ============================================================
+  function ensureTotalRows() {
+    if (!document.querySelector('#alcohol-items .total-row')) {
+      const tr = document.createElement('tr');
+      tr.className = 'total-row';
+      tr.innerHTML = `<td colspan="2"><strong>TOTAL ALCOHOL</strong> <span id="total-bottles" style="font-weight:normal">0 bottles</span></td>
+                      <td></td>
+                      <td><input type="text" id="total-alcohol" value="0" style="font-weight:800;" readonly></td>
+                      <td></td>`;
+      document.getElementById('alcohol-items').appendChild(tr);
+    }
+    
+    if (!document.querySelector('#other-requirements .grand-total')) {
+      const tr = document.createElement('tr');
+      tr.className = 'grand-total';
+      tr.innerHTML = `<td colspan="3"><strong>GRAND TOTAL (Ugx)</strong></td>
+                      <td><input type="text" id="grand-total" value="0" style="font-weight:800;" readonly></td>
+                      <td></td>`;
+      document.getElementById('other-requirements').appendChild(tr);
+    }
+  }
+  
+  // ============================================================
+  // NEW INVOICE
+  // ============================================================
+  function loadFreshInvoice() {
+    document.getElementById('alcohol-items').innerHTML = '';
+    document.getElementById('other-ingredients').innerHTML = '<tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>';
+    document.getElementById('other-requirements').innerHTML = '<tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>';
+    
+    addRow('alcohol-items');
+    addRow('other-ingredients');
+    addRow('other-requirements');
+    
+    ensureTotalRows();
+    
+    setEditableText('client', '');
+    document.getElementById('invoice-no').value = '';
+    document.getElementById('cocktailDescription').value = '';
+    setCurrentDate();
+    updateAll();
+  }
+  
+  function newInvoice() {
+    if (confirm("Start a fresh invoice? All current data will be reset.")) {
+      loadFreshInvoice();
+    }
+  }
+  
+  // ============================================================
+  // SET CURRENT DATE
+  // ============================================================
+  function setCurrentDate() {
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const yyyy = today.getFullYear();
+    setEditableText('date', `${dd}/${mm}/${yyyy}`);
+  }
+  
+  // ============================================================
+  // PDF GENERATION - IMPROVED FOR iOS
+  // ============================================================
+  function saveAsPDF() {
+    const element = document.getElementById('invoiceContainer');
+    const pdfBtn = document.querySelector('.pdf-btn');
+    const originalText = pdfBtn.innerHTML;
+    
+    pdfBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Generating...';
+    pdfBtn.disabled = true;
+    
+    // Hide remove buttons and add buttons
+    const removeBtns = element.querySelectorAll('.remove-btn');
+    const addBtns = document.querySelectorAll('.add-btn');
+    removeBtns.forEach(btn => btn.style.display = 'none');
+    addBtns.forEach(btn => btn.style.display = 'none');
+    
+    // Get the full content height
+    const elementHeight = element.scrollHeight;
+    
+    const opt = {
+      margin: [0.5, 0.5, 0.5, 0.5],
+      filename: `Tipsy_Invoice_${document.getElementById('invoice-no')?.value || 'invoice'}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: {
+        scale: 2,
+        letterRendering: true,
+        useCORS: true,
+        logging: false,
+        width: element.scrollWidth,
+        height: elementHeight + 50,
+        windowWidth: element.scrollWidth,
+        windowHeight: elementHeight + 100,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: function(clonedDoc) {
+          const clonedElement = clonedDoc.getElementById('invoiceContainer');
+          if (clonedElement) {
+            clonedElement.style.overflow = 'visible';
+            clonedElement.style.height = 'auto';
+            clonedElement.style.maxHeight = 'none';
+          }
+        }
+      },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait', compress: true }
+    };
+    
+    html2pdf().set(opt).from(element).save()
+      .then(() => {
+        removeBtns.forEach(btn => btn.style.display = '');
+        addBtns.forEach(btn => btn.style.display = '');
+        pdfBtn.innerHTML = originalText;
+        pdfBtn.disabled = false;
+      })
+      .catch(err => {
+        console.warn("PDF error:", err);
+        // Fallback: try with lower quality
+        try {
+          const fallbackOpt = {
+            margin: 0.5,
+            filename: `Tipsy_Invoice_${document.getElementById('invoice-no')?.value || 'invoice'}.pdf`,
+            image: { type: 'jpeg', quality: 0.8 },
+            html2canvas: { scale: 1.5, useCORS: true, logging: false },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+          };
+          html2pdf().set(fallbackOpt).from(element).save()
+            .then(() => {
+              removeBtns.forEach(btn => btn.style.display = '');
+              addBtns.forEach(btn => btn.style.display = '');
+              pdfBtn.innerHTML = originalText;
+              pdfBtn.disabled = false;
+            })
+            .catch(() => {
+              removeBtns.forEach(btn => btn.style.display = '');
+              addBtns.forEach(btn => btn.style.display = '');
+              pdfBtn.innerHTML = originalText;
+              pdfBtn.disabled = false;
+              alert("PDF generation failed. Please use the PRINT button instead.\n\nTip: You can save as PDF from the print dialog.");
+            });
+        } catch (fallbackErr) {
+          removeBtns.forEach(btn => btn.style.display = '');
+          addBtns.forEach(btn => btn.style.display = '');
+          pdfBtn.innerHTML = originalText;
+          pdfBtn.disabled = false;
+          alert("PDF generation failed. Please use the PRINT button instead.\n\nTip: You can save as PDF from the print dialog.");
+        }
+      });
+  }
+  
+  // ============================================================
+  // INITIALIZE
+  // ============================================================
+  loadFreshInvoice();
+  
+  document.addEventListener('input', function(e) {
+    if (e.target.classList && (e.target.classList.contains('qty') || e.target.classList.contains('price'))) {
+      updateAll();
+    }
+  });
+  
+  // Fix for iOS Safari touch events
+  document.addEventListener('touchstart', function() {}, {passive: true});
+</script>
+</body>
+</html>
