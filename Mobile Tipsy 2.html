@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
   <title>TIPSY COCKTAILS UG - INVOICE</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <!-- html2pdf.js library for PDF generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap');
@@ -31,6 +32,8 @@
       background: white;
       padding: 15px;
       line-height: 1.4;
+      /* Avoid page breaks inside the whole invoice when printing */
+      page-break-inside: avoid;
     }
     /* CONTROL BAR */
     .controls {
@@ -110,6 +113,7 @@
       padding-bottom: 15px;
       margin-bottom: 15px;
       text-align: center;
+      page-break-after: avoid;
     }
    
     @media (min-width: 768px) {
@@ -201,6 +205,7 @@
       font-size: 20px;
       font-weight: 700;
       color: #e63946;
+      page-break-after: avoid;
     }
    
     .social-icons {
@@ -212,6 +217,7 @@
       flex-wrap: wrap;
       gap: 15px;
       font-weight: 700;
+      page-break-after: avoid;
     }
    
     .social-icons i {
@@ -226,6 +232,7 @@
       font-size: 15px;
       border-bottom: 1px dashed #ccc;
       padding-bottom: 10px;
+      page-break-after: avoid;
     }
    
     @media (min-width: 480px) {
@@ -235,37 +242,20 @@
       }
     }
    
-    /* Editable fields (contenteditable) - style like inputs */
-    .editable-field {
+    .info-row input {
       border: none;
       border-bottom: 1px solid #999;
       padding: 10px 0;
       font-size: 16px;
       width: 100%;
       background: transparent;
-      outline: none;
-      min-height: 2.2em;
-      word-wrap: break-word;
-      white-space: pre-wrap;
-      line-height: 1.4;
-    }
-   
-    .editable-field:empty:before {
-      content: attr(data-placeholder);
-      color: #aaa;
-      pointer-events: none;
-    }
-   
-    .editable-field:focus {
-      border-bottom-color: #e63946;
     }
    
     @media (min-width: 480px) {
-      .editable-field {
+      .info-row input {
         width: 200px;
       }
     }
-   
     /* TABLES - RESPONSIVE */
     .table-container {
       overflow-x: auto;
@@ -273,6 +263,7 @@
       margin: 12px 0;
       border: 1px solid #ddd;
       border-radius: 5px;
+      page-break-inside: avoid;
     }
    
     table {
@@ -280,40 +271,19 @@
       min-width: 500px;
       border-collapse: collapse;
       font-size: 14px;
+      page-break-inside: avoid;
     }
    
     th, td {
       border: 1px solid #ccc;
       padding: 8px;
       text-align: left;
-      vertical-align: middle;
+      word-break: break-word;
     }
    
     th {
       background: #f8f9fa !important;
       font-weight: 700;
-    }
-   
-    /* Description textarea - looks like input but wraps */
-    td .desc-textarea {
-      width: 100%;
-      border: none;
-      padding: 6px 4px;
-      font-size: 14px;
-      font-family: 'Montserrat', sans-serif;
-      background: transparent;
-      resize: vertical;
-      min-height: 38px;
-      line-height: 1.4;
-      overflow: visible;
-      box-sizing: border-box;
-      outline: none;
-    }
-   
-    td .desc-textarea:focus {
-      background: #fffbe6;
-      outline: 2px solid #a8dadc;
-      border-radius: 3px;
     }
    
     td input {
@@ -342,31 +312,37 @@
     .total-row {
       background: #d4edda !important;
       font-weight: 800;
+      page-break-inside: avoid;
     }
    
     .section-title {
       background: #f1f1f1 !important;
       font-weight: 800;
       font-size: 14px;
+      page-break-after: avoid;
     }
    
     .grand-total {
       background: #e9ecef !important;
       font-weight: 800;
       font-size: 15px;
+      page-break-inside: avoid;
     }
     .footer-note {
       margin-top: 20px;
       line-height: 1.6;
       font-size: 14px;
+      page-break-inside: avoid;
     }
    
+    /* NEW: Editable text box styles */
     .description-box {
       margin: 15px 0;
       padding: 12px;
       background: #fff8e7;
       border-left: 4px solid #e63946;
       border-radius: 8px;
+      page-break-inside: avoid;
     }
    
     .description-box label {
@@ -386,7 +362,6 @@
       font-size: 14px;
       resize: vertical;
       background: white;
-      min-height: 80px;
     }
    
     .description-box textarea:focus {
@@ -400,6 +375,7 @@
       background: #f8f9fa;
       border-left: 4px solid #e63946;
       font-size: 14px;
+      page-break-inside: avoid;
     }
    
     .thank-you {
@@ -408,6 +384,7 @@
       font-size: 24px;
       font-weight: 900;
       color: #e63946;
+      page-break-after: avoid;
     }
     .add-btn {
       background: #2a9d8f;
@@ -437,60 +414,112 @@
     /* MOBILE OPTIMIZATIONS */
     @media (max-width: 767px) {
       body {
-        padding: 8px;
+        padding: 6px;
       }
      
       .invoice {
-        padding: 10px;
+        padding: 8px;
       }
      
       .logo-text h1 {
+        font-size: 24px;
+      }
+     
+      .logo-text .tipsy { font-size: 20px; }
+      .logo-text .cocktails { font-size: 26px; }
+     
+      .invoice-right {
         font-size: 28px;
       }
      
-      .logo-text .tipsy { font-size: 24px; }
-      .logo-text .cocktails { font-size: 30px; }
-     
-      .invoice-right {
-        font-size: 32px;
-      }
-     
       .invoice-right small {
-        font-size: 18px;
-      }
-     
-      .contact-line {
-        font-size: 17px;
-      }
-     
-      .social-icons {
         font-size: 16px;
       }
      
+      .contact-line {
+        font-size: 15px;
+      }
+     
+      .social-icons {
+        font-size: 14px;
+        gap: 10px;
+      }
+     
       .thank-you {
-        font-size: 20px;
+        font-size: 18px;
       }
      
       .controls {
-        gap: 8px;
+        gap: 6px;
       }
      
       .logo-img {
-        width: 90px;
-        height: 55px;
+        width: 70px;
+        height: 45px;
       }
      
       .logo-placeholder {
-        width: 90px;
-        height: 55px;
-        font-size: 13px;
+        width: 70px;
+        height: 45px;
+        font-size: 11px;
       }
      
       .new-btn, .print-btn, .pdf-btn, .save-data-btn, .load-data-btn {
+        font-size: 11px;
+        padding: 8px 10px;
+        min-height: 36px;
+        min-width: 60px;
+      }
+     
+      /* Make tables fit on mobile without horizontal scroll */
+      .table-container {
+        overflow-x: auto; /* still allow scroll if needed, but we try to fit */
+      }
+     
+      table {
+        min-width: 0; /* override the 500px min-width */
+        width: 100%;
+        table-layout: fixed; /* forces columns to fit */
         font-size: 12px;
-        padding: 10px 12px;
-        min-height: 40px;
-        min-width: 80px;
+      }
+     
+      th, td {
+        padding: 4px;
+        word-break: break-word;
+      }
+     
+      /* Assign proportional column widths */
+      th:first-child, td:first-child {
+        width: 40%;
+      }
+      th:nth-child(2), td:nth-child(2),
+      th:nth-child(3), td:nth-child(3),
+      th:nth-child(4), td:nth-child(4) {
+        width: 20%;
+      }
+      th:last-child, td:last-child {
+        width: 10%;
+        min-width: 30px;
+      }
+     
+      td input {
+        font-size: 12px;
+        padding: 4px 0;
+        min-width: 30px;
+      }
+     
+      .qty-col, .price-col, .amount-col {
+        min-width: 40px;
+      }
+     
+      .info-row input {
+        font-size: 14px;
+        padding: 8px 0;
+      }
+     
+      .description-box textarea {
+        font-size: 13px;
+        padding: 8px;
       }
     }
     /* PRINT STYLES */
@@ -498,20 +527,20 @@
       .controls, .add-btn, .remove-btn { display: none !important; }
       body { padding: 0; }
       .invoice { padding: 10mm; }
-      input, .desc-textarea, .editable-field { 
-        border: none !important; 
-        background: transparent !important; 
-      }
-      .editable-field:empty:before {
-        content: attr(data-placeholder);
-        color: #aaa;
-      }
+      input { border: none !important; background: transparent !important; }
       .table-container { overflow: visible; }
-      table { min-width: auto; }
+      table { min-width: auto; width: 100%; table-layout: auto; }
       .description-box textarea {
         border: none;
         background: transparent;
         padding: 0;
+      }
+      /* avoid breaking rows and sections */
+      tr, table, .table-container, .description-box, .bank-details, .footer-note, .header, .contact-line, .social-icons, .info-row {
+        page-break-inside: avoid;
+      }
+      .section-title, .total-row, .grand-total, .thank-you {
+        page-break-after: avoid;
       }
     }
   </style>
@@ -553,8 +582,8 @@
     <span><i class="fab fa-instagram"></i> @tipsycocktailsug</span>
   </div>
   <div class="info-row">
-    <div><strong>Ms./Mr:</strong> <div class="editable-field" contenteditable="true" id="client" data-placeholder="Client Name / Event"></div></div>
-    <div><strong>Date:</strong> <div class="editable-field" contenteditable="true" id="date" data-placeholder="dd/mm/yyyy"></div></div>
+    <div><strong>Ms./Mr:</strong> <input type="text" value="" placeholder="Client Name / Event" id="client"></div>
+    <div><strong>Date:</strong> <input type="text" value="" placeholder="dd/mm/yyyy" id="date"></div>
   </div>
   
   <!-- ALCOHOL -->
@@ -562,11 +591,11 @@
     <table id="alcohol-table">
       <thead>
         <tr>
-          <th style="min-width:200px;">ITEM & DESCRIPTION</th>
+          <th>ITEM & DESCRIPTION</th>
           <th class="qty-col">QTY</th>
           <th class="price-col">UNIT PRICE (UGX)</th>
           <th class="amount-col">AMOUNT (UGX)</th>
-          <th style="width:40px;"></th>
+          <th></th>
         </tr>
       </thead>
       <tbody id="alcohol-items"></tbody>
@@ -580,7 +609,7 @@
       <tbody id="other-ingredients">
         <tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>
       </tbody>
-    </table>
+      </table>
   </div>
   <button class="add-btn" onclick="addRow('other-ingredients')"><i class="fas fa-plus-circle"></i> Add Ingredient</button>
   
@@ -590,13 +619,14 @@
       <tbody id="other-requirements">
         <tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>
       </tbody>
-    </table>
+      </table>
   </div>
   <button class="add-btn" onclick="addRow('other-requirements')"><i class="fas fa-plus-circle"></i> Add Requirement</button>
   
   <div class="footer-note">
     <p><strong>✨ Consider it done with a flair with Tipsy cocktails UG</strong></p>
     
+    <!-- Editable text box for cocktail description -->
     <div class="description-box">
       <label><i class="fas fa-edit"></i> Cocktail Description / Quotation Details:</label>
       <textarea id="cocktailDescription" rows="3" placeholder="Example: This quotation includes 4 Alcoholic cocktails (Margarita, Mojito, Whiskey Sour, Cosmopolitan) and 2 Non-alcoholic cocktails (Virgin Mojito, Shirley Temple). Customizations available upon request."></textarea>
@@ -613,9 +643,7 @@
 </div>
 
 <script>
-  // ============================================================
-  // FALLBACK LOGO
-  // ============================================================
+  // Fallback logo function - shows colored box if image fails to load
   function fallbackLogo() {
     const img = document.getElementById('mainLogoImg');
     const placeholder = document.getElementById('logoPlaceholder');
@@ -623,6 +651,7 @@
     if (placeholder) placeholder.style.display = 'flex';
   }
   
+  // Check if logo loads correctly
   window.addEventListener('load', function() {
     const logoImg = document.getElementById('mainLogoImg');
     if (logoImg && logoImg.complete) {
@@ -637,81 +666,26 @@
         }
       }, 2000);
     }
-    if (!getEditableText('date')) setCurrentDate();
+    // set default date if empty
+    if (!document.getElementById('date').value) setCurrentDate();
   });
 
-  // ============================================================
-  // HELPER: get/set contenteditable text
-  // ============================================================
-  function getEditableText(id) {
-    const el = document.getElementById(id);
-    return el ? el.innerText.trim() : '';
-  }
-  function setEditableText(id, text) {
-    const el = document.getElementById(id);
-    if (el) el.innerText = text;
-  }
-
-  // ============================================================
-  // SAFE ESCAPE
-  // ============================================================
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#x27;')
-      .replace(/\//g, '&#x2F;')
-      .replace(/\\/g, '&#x5C;');
-  }
-
-  // ============================================================
-  // PARSE NUMBER (with fallback)
-  // ============================================================
-  function parseNum(value) {
-    const num = parseFloat(String(value).replace(/,/g, ''));
-    return isNaN(num) ? 0 : num;
-  }
-
-  // ============================================================
-  // CREATE ROW - uses textarea for description (full content display)
-  // ============================================================
   function createRow(data, containerId) {
     const [desc = '', qty = '', price = '', amount = ''] = data;
     const row = document.createElement('tr');
     row.innerHTML = `
-      <td><textarea class="desc-textarea" placeholder="Item description" rows="1">${escapeHtml(desc)}</textarea></td>
+      <td><input type="text" value="${escapeHtml(desc)}" class="desc" placeholder="Item description"></td>
       <td class="qty-col"><input type="text" value="${escapeHtml(qty)}" class="qty" placeholder="Qty"></td>
       <td class="price-col"><input type="text" value="${escapeHtml(price)}" class="price" placeholder="Price"></td>
       <td class="amount-col"><input type="text" value="${escapeHtml(amount)}" class="amount" placeholder="Amount" readonly style="background:#f5f5f5;"></td>
       <td style="text-align:center"><button class="remove-btn" onclick="removeRow(this)">✖</button></td>
     `;
-    
-    // Auto-resize textarea based on content
-    const textarea = row.querySelector('.desc-textarea');
-    if (textarea) {
-      textarea.addEventListener('input', function() {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 200) + 'px';
-        updateAll();
-      });
-      textarea.addEventListener('focus', function() {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 200) + 'px';
-      });
-      setTimeout(() => {
-        textarea.style.height = 'auto';
-        textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
-      }, 10);
-    }
-    
     const container = document.getElementById(containerId);
     const anchor = container.querySelector('.total-row') || container.querySelector('.grand-total');
     if (anchor) container.insertBefore(row, anchor);
     else container.appendChild(row);
     
+    // Add event listeners for real-time calculation
     const qtyInput = row.querySelector('.qty');
     const priceInput = row.querySelector('.price');
     if (qtyInput) qtyInput.addEventListener('input', () => updateAll());
@@ -720,59 +694,69 @@
     return row;
   }
   
-  // ============================================================
-  // REMOVE ROW
-  // ============================================================
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+  
   function removeRow(btn) {
     const row = btn.closest('tr');
     if (row) row.remove();
     updateAll();
   }
   
-  // ============================================================
-  // ADD ROW
-  // ============================================================
   function addRow(containerId) {
     createRow(['', '', '', ''], containerId);
     updateAll();
   }
   
-  // ============================================================
-  // UPDATE ALL TOTALS - bottle count = sum of all alcohol quantities
-  // ============================================================
   function updateAll() {
     let totalAlcohol = 0;
     let bottleCount = 0;
     let otherTotal = 0;
     
-    // Process alcohol items - every item counts as a bottle
+    // Calculate alcohol items
     document.querySelectorAll('#alcohol-items tr:not(.total-row)').forEach(r => {
-      const qty = parseNum(r.querySelector('.qty')?.value);
-      const price = parseNum(r.querySelector('.price')?.value);
+      const qty = parseFloat(r.querySelector('.qty')?.value) || 0;
+      const price = parseFloat(r.querySelector('.price')?.value) || 0;
       const amt = qty * price;
       const amountField = r.querySelector('.amount');
       if (amountField) amountField.value = amt.toLocaleString();
       totalAlcohol += amt;
-      bottleCount += qty;   // <-- count every alcohol item as a bottle
+      
+      // ✅ NEW: Sum ALL quantities in alcohol section (count all bottles)
+      bottleCount += qty;
     });
     
-    // Process other ingredients
+    // Calculate other ingredients and requirements
     document.querySelectorAll('#other-ingredients tr:not(.section-title)').forEach(r => {
-      const qty = parseNum(r.querySelector('.qty')?.value);
-      const price = parseNum(r.querySelector('.price')?.value);
-      const amt = qty * price;
-      const amountField = r.querySelector('.amount');
-      if (amountField) amountField.value = amt.toLocaleString();
+      const qty = parseFloat(r.querySelector('.qty')?.value) || 0;
+      const price = parseFloat(r.querySelector('.price')?.value) || 0;
+      let amt = parseFloat(r.querySelector('.amount')?.value.replace(/,/g, '')) || 0;
+      
+      if (qty > 0 && price > 0) {
+        amt = qty * price;
+        const amountField = r.querySelector('.amount');
+        if (amountField) amountField.value = amt.toLocaleString();
+      }
       otherTotal += amt;
     });
     
-    // Process other requirements
     document.querySelectorAll('#other-requirements tr:not(.section-title):not(.grand-total)').forEach(r => {
-      const qty = parseNum(r.querySelector('.qty')?.value);
-      const price = parseNum(r.querySelector('.price')?.value);
-      const amt = qty * price;
-      const amountField = r.querySelector('.amount');
-      if (amountField) amountField.value = amt.toLocaleString();
+      const qty = parseFloat(r.querySelector('.qty')?.value) || 0;
+      const price = parseFloat(r.querySelector('.price')?.value) || 0;
+      let amt = parseFloat(r.querySelector('.amount')?.value.replace(/,/g, '')) || 0;
+      
+      if (qty > 0 && price > 0) {
+        amt = qty * price;
+        const amountField = r.querySelector('.amount');
+        if (amountField) amountField.value = amt.toLocaleString();
+      }
       otherTotal += amt;
     });
     
@@ -783,29 +767,24 @@
     if (totalAlcoholField) totalAlcoholField.value = totalAlcohol.toLocaleString();
     
     const totalBottlesSpan = document.getElementById('total-bottles');
-    if (totalBottlesSpan) {
-      totalBottlesSpan.textContent = bottleCount + ' bottle' + (bottleCount !== 1 ? 's' : '');
-    }
+    if (totalBottlesSpan) totalBottlesSpan.textContent = bottleCount + ' bottles';
     
     const grandTotalField = document.getElementById('grand-total');
     if (grandTotalField) grandTotalField.value = grandTotal.toLocaleString();
     
+    // Update amount in words
     const wordsSpan = document.getElementById('amount-words');
     if (wordsSpan) wordsSpan.textContent = numberToWords(grandTotal) + " shillings only.";
   }
   
-  // ============================================================
-  // NUMBER TO WORDS
-  // ============================================================
   function numberToWords(num) {
-    num = Math.floor(num);
     if (num === 0) return "Zero";
     const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
                "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
     const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
     const c = ["", "Thousand", "Million", "Billion"];
     let word = "", i = 0;
-    let n = num;
+    let n = Math.floor(num);
     while (n > 0) {
       let chunk = n % 1000;
       if (chunk) {
@@ -821,34 +800,46 @@
     return word.trim();
   }
   
-  // ============================================================
-  // SAVE INVOICE DATA (JSON)
-  // ============================================================
+  // ----- SAVE INVOICE DATA (JSON) -----
   function saveInvoiceData() {
     const invoiceNo = document.getElementById('invoice-no')?.value || '';
-    const client = getEditableText('client');
-    const date = getEditableText('date');
+    const client = document.getElementById('client')?.value || '';
+    const date = document.getElementById('date')?.value || '';
     const description = document.getElementById('cocktailDescription')?.value || '';
     
-    function collectRows(selector) {
-      const rows = [];
-      document.querySelectorAll(selector).forEach(r => {
-        const desc = r.querySelector('.desc-textarea')?.value || '';
-        const qty = r.querySelector('.qty')?.value || '';
-        const price = r.querySelector('.price')?.value || '';
-        rows.push([desc, qty, price]);
-      });
-      return rows;
-    }
+    // Collect all rows from all tables
+    const alcoholRows = [];
+    document.querySelectorAll('#alcohol-items tr:not(.total-row)').forEach(r => {
+      const desc = r.querySelector('.desc')?.value || '';
+      const qty = r.querySelector('.qty')?.value || '';
+      const price = r.querySelector('.price')?.value || '';
+      alcoholRows.push([desc, qty, price]);
+    });
+    
+    const ingredientRows = [];
+    document.querySelectorAll('#other-ingredients tr:not(.section-title)').forEach(r => {
+      const desc = r.querySelector('.desc')?.value || '';
+      const qty = r.querySelector('.qty')?.value || '';
+      const price = r.querySelector('.price')?.value || '';
+      ingredientRows.push([desc, qty, price]);
+    });
+    
+    const requirementRows = [];
+    document.querySelectorAll('#other-requirements tr:not(.section-title):not(.grand-total)').forEach(r => {
+      const desc = r.querySelector('.desc')?.value || '';
+      const qty = r.querySelector('.qty')?.value || '';
+      const price = r.querySelector('.price')?.value || '';
+      requirementRows.push([desc, qty, price]);
+    });
     
     const data = {
       invoiceNo: invoiceNo,
       client: client,
       date: date,
       description: description,
-      alcohol: collectRows('#alcohol-items tr:not(.total-row)'),
-      ingredients: collectRows('#other-ingredients tr:not(.section-title)'),
-      requirements: collectRows('#other-requirements tr:not(.section-title):not(.grand-total)'),
+      alcohol: alcoholRows,
+      ingredients: ingredientRows,
+      requirements: requirementRows,
       savedAt: new Date().toISOString()
     };
     
@@ -867,9 +858,7 @@
     alert('✅ Invoice data saved successfully! You can load it later to continue editing.');
   }
   
-  // ============================================================
-  // LOAD INVOICE DATA (JSON)
-  // ============================================================
+  // ----- LOAD INVOICE DATA (JSON) -----
   function loadInvoiceData(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -879,16 +868,18 @@
       try {
         const data = JSON.parse(e.target.result);
         
+        // Confirm loading
         if (!confirm(`Load invoice ${data.invoiceNo || ''} from ${data.date || 'unknown date'}? This will replace current data.`)) {
           return;
         }
         
+        // Set header fields
         document.getElementById('invoice-no').value = data.invoiceNo || '';
-        setEditableText('client', data.client || '');
-        setEditableText('date', data.date || '');
+        document.getElementById('client').value = data.client || '';
+        document.getElementById('date').value = data.date || '';
         document.getElementById('cocktailDescription').value = data.description || '';
         
-        // Repopulate alcohol
+        // Clear and repopulate alcohol items
         const alcoholBody = document.getElementById('alcohol-items');
         alcoholBody.innerHTML = '';
         if (data.alcohol && data.alcohol.length > 0) {
@@ -899,7 +890,7 @@
           addRow('alcohol-items');
         }
         
-        // Repopulate ingredients
+        // Clear and repopulate ingredients
         const ingredientsBody = document.getElementById('other-ingredients');
         ingredientsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>';
         if (data.ingredients && data.ingredients.length > 0) {
@@ -910,7 +901,7 @@
           addRow('other-ingredients');
         }
         
-        // Repopulate requirements
+        // Clear and repopulate requirements
         const requirementsBody = document.getElementById('other-requirements');
         requirementsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>';
         if (data.requirements && data.requirements.length > 0) {
@@ -921,9 +912,28 @@
           addRow('other-requirements');
         }
         
-        ensureTotalRows();
+        // Ensure total rows exist
+        if (!document.querySelector('#alcohol-items .total-row')) {
+          const tr = document.createElement('tr');
+          tr.className = 'total-row';
+          tr.innerHTML = `<td colspan="2"><strong>TOTAL ALCOHOL</strong> <span id="total-bottles" style="font-weight:normal">0 bottles</span></td>
+                          <td></td>
+                          <td><input type="text" id="total-alcohol" value="0" style="font-weight:800;" readonly></td>
+                          <td></td>`;
+          document.getElementById('alcohol-items').appendChild(tr);
+        }
+        
+        if (!document.querySelector('#other-requirements .grand-total')) {
+          const tr = document.createElement('tr');
+          tr.className = 'grand-total';
+          tr.innerHTML = `<td colspan="3"><strong>GRAND TOTAL (Ugx)</strong></td>
+                          <td><input type="text" id="grand-total" value="0" style="font-weight:800;" readonly></td>
+                          <td></td>`;
+          document.getElementById('other-requirements').appendChild(tr);
+        }
+        
         updateAll();
-        alert('✅ Invoice loaded successfully!');
+        alert('✅ Invoice loaded successfully! You can now make edits and save again.');
         
       } catch (error) {
         alert('❌ Error loading file. Please make sure it\'s a valid invoice data file (.json).');
@@ -931,13 +941,27 @@
       }
     };
     reader.readAsText(file);
+    
+    // Reset file input so same file can be loaded again
     event.target.value = '';
   }
   
-  // ============================================================
-  // ENSURE TOTAL ROWS EXIST
-  // ============================================================
-  function ensureTotalRows() {
+  function loadFreshInvoice() {
+    // Clear all table bodies but keep section titles
+    const alcoholBody = document.getElementById('alcohol-items');
+    const ingredientsBody = document.getElementById('other-ingredients');
+    const requirementsBody = document.getElementById('other-requirements');
+    
+    if (alcoholBody) alcoholBody.innerHTML = '';
+    if (ingredientsBody) ingredientsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>';
+    if (requirementsBody) requirementsBody.innerHTML = '<tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>';
+    
+    // Add one empty row to each table
+    addRow('alcohol-items');
+    addRow('other-ingredients');
+    addRow('other-requirements');
+    
+    // Add total row for alcohol if not exists
     if (!document.querySelector('#alcohol-items .total-row')) {
       const tr = document.createElement('tr');
       tr.className = 'total-row';
@@ -948,6 +972,7 @@
       document.getElementById('alcohol-items').appendChild(tr);
     }
     
+    // Add grand total row if not exists
     if (!document.querySelector('#other-requirements .grand-total')) {
       const tr = document.createElement('tr');
       tr.className = 'grand-total';
@@ -956,25 +981,18 @@
                       <td></td>`;
       document.getElementById('other-requirements').appendChild(tr);
     }
-  }
-  
-  // ============================================================
-  // NEW INVOICE
-  // ============================================================
-  function loadFreshInvoice() {
-    document.getElementById('alcohol-items').innerHTML = '';
-    document.getElementById('other-ingredients').innerHTML = '<tr class="section-title"><td colspan="5"><strong>🍸 Other Ingredients</strong></td></tr>';
-    document.getElementById('other-requirements').innerHTML = '<tr class="section-title"><td colspan="5"><strong>📋 OTHER REQUIREMENTS</strong></td></tr>';
     
-    addRow('alcohol-items');
-    addRow('other-ingredients');
-    addRow('other-requirements');
+    // Clear form fields
+    const clientField = document.getElementById('client');
+    if (clientField) clientField.value = '';
     
-    ensureTotalRows();
+    const invoiceNoField = document.getElementById('invoice-no');
+    if (invoiceNoField) invoiceNoField.value = '';
     
-    setEditableText('client', '');
-    document.getElementById('invoice-no').value = '';
-    document.getElementById('cocktailDescription').value = '';
+    // Clear the description text box
+    const descBox = document.getElementById('cocktailDescription');
+    if (descBox) descBox.value = '';
+    
     setCurrentDate();
     updateAll();
   }
@@ -985,154 +1003,59 @@
     }
   }
   
-  // ============================================================
-  // SET CURRENT DATE
-  // ============================================================
   function setCurrentDate() {
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, '0');
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const yyyy = today.getFullYear();
-    setEditableText('date', `${dd}/${mm}/${yyyy}`);
+    const dateField = document.getElementById('date');
+    if (dateField) dateField.value = `${dd}/${mm}/${yyyy}`;
   }
   
-  // ============================================================
-  // PDF GENERATION - FIXED: captures full content including bank details
-  // ============================================================
+  // ----- PDF GENERATION FUNCTION -----
   function saveAsPDF() {
     const element = document.getElementById('invoiceContainer');
     const pdfBtn = document.querySelector('.pdf-btn');
     const originalText = pdfBtn.innerHTML;
     
+    // Show loading state
     pdfBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Generating...';
     pdfBtn.disabled = true;
     
-    // Hide remove buttons and add buttons for clean PDF
+    const opt = {
+      margin: [0.5, 0.5, 0.5, 0.5],
+      filename: `Tipsy_Invoice_${document.getElementById('invoice-no')?.value || 'invoice'}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, letterRendering: true, useCORS: true, logging: false },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    
+    // Temporarily hide remove buttons for cleaner PDF
     const removeBtns = element.querySelectorAll('.remove-btn');
     const addBtns = document.querySelectorAll('.add-btn');
     removeBtns.forEach(btn => btn.style.display = 'none');
     addBtns.forEach(btn => btn.style.display = 'none');
     
-    // Force a reflow to ensure all content is measured correctly
-    element.style.display = 'block';
-    element.style.overflow = 'visible';
-    element.style.height = 'auto';
-    element.style.maxHeight = 'none';
-    
-    // Use requestAnimationFrame to ensure DOM is fully rendered
-    requestAnimationFrame(() => {
-      // Get the full content height including all elements
-      const elementHeight = element.scrollHeight;
-      const elementWidth = element.scrollWidth;
-      
-      // Add extra padding to ensure nothing gets cut off
-      const paddedHeight = elementHeight + 50;
-      
-      const opt = {
-        margin: [0.5, 0.5, 0.5, 0.5],
-        filename: `Tipsy_Invoice_${document.getElementById('invoice-no')?.value || 'invoice'}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          letterRendering: true,
-          useCORS: true,
-          logging: false,
-          width: elementWidth,
-          height: paddedHeight,
-          windowWidth: elementWidth,
-          windowHeight: paddedHeight,
-          scrollX: 0,
-          scrollY: 0,
-          onclone: function(clonedDoc) {
-            const clonedElement = clonedDoc.getElementById('invoiceContainer');
-            if (clonedElement) {
-              clonedElement.style.overflow = 'visible';
-              clonedElement.style.height = 'auto';
-              clonedElement.style.maxHeight = 'none';
-              clonedElement.style.display = 'block';
-              
-              // Make sure bank details are visible in the clone
-              const bankDetails = clonedElement.querySelector('.bank-details');
-              if (bankDetails) {
-                bankDetails.style.display = 'block';
-                bankDetails.style.visibility = 'visible';
-              }
-            }
-          }
-        },
-        jsPDF: { 
-          unit: 'in', 
-          format: 'letter',
-          orientation: 'portrait', 
-          compress: true 
-        }
-      };
-      
-      html2pdf().set(opt).from(element).save()
-        .then(() => {
-          restoreButtons(removeBtns, addBtns, pdfBtn, originalText);
-        })
-        .catch(err => {
-          console.warn("PDF error:", err);
-          // Fallback with a different approach
-          try {
-            // Alternative: use a wrapper div to ensure all content is captured
-            const wrapper = document.createElement('div');
-            wrapper.style.padding = '20px';
-            wrapper.style.backgroundColor = 'white';
-            wrapper.style.width = elementWidth + 'px';
-            wrapper.innerHTML = element.outerHTML;
-            document.body.appendChild(wrapper);
-            
-            const fallbackOpt = {
-              margin: 0.5,
-              filename: `Tipsy_Invoice_${document.getElementById('invoice-no')?.value || 'invoice'}.pdf`,
-              image: { type: 'jpeg', quality: 0.95 },
-              html2canvas: { 
-                scale: 2, 
-                useCORS: true, 
-                logging: false,
-                height: wrapper.scrollHeight,
-                width: wrapper.scrollWidth
-              },
-              jsPDF: { 
-                unit: 'in', 
-                format: 'letter', 
-                orientation: 'portrait' 
-              }
-            };
-            
-            html2pdf().set(fallbackOpt).from(wrapper).save()
-              .then(() => {
-                document.body.removeChild(wrapper);
-                restoreButtons(removeBtns, addBtns, pdfBtn, originalText);
-              })
-              .catch(() => {
-                document.body.removeChild(wrapper);
-                restoreButtons(removeBtns, addBtns, pdfBtn, originalText);
-                alert("PDF generation failed. Please use the PRINT button instead.\n\nTip: You can save as PDF from the print dialog.");
-              });
-          } catch (fallbackErr) {
-            restoreButtons(removeBtns, addBtns, pdfBtn, originalText);
-            alert("PDF generation failed. Please use the PRINT button instead.\n\nTip: You can save as PDF from the print dialog.");
-          }
-        });
+    html2pdf().set(opt).from(element).save().then(() => {
+      // Restore buttons after PDF generation
+      removeBtns.forEach(btn => btn.style.display = '');
+      addBtns.forEach(btn => btn.style.display = '');
+      pdfBtn.innerHTML = originalText;
+      pdfBtn.disabled = false;
+    }).catch(err => {
+      console.warn("PDF error:", err);
+      removeBtns.forEach(btn => btn.style.display = '');
+      addBtns.forEach(btn => btn.style.display = '');
+      pdfBtn.innerHTML = originalText;
+      pdfBtn.disabled = false;
+      alert("Could not generate PDF. Please try using the PRINT button instead.");
     });
   }
   
-  // Helper to restore buttons after PDF generation
-  function restoreButtons(removeBtns, addBtns, pdfBtn, originalText) {
-    removeBtns.forEach(btn => btn.style.display = '');
-    addBtns.forEach(btn => btn.style.display = '');
-    pdfBtn.innerHTML = originalText;
-    pdfBtn.disabled = false;
-  }
-  
-  // ============================================================
-  // INITIALIZE
-  // ============================================================
+  // Initialize
   loadFreshInvoice();
   
+  // Listen for input changes on all dynamic fields
   document.addEventListener('input', function(e) {
     if (e.target.classList && (e.target.classList.contains('qty') || e.target.classList.contains('price'))) {
       updateAll();
